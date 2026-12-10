@@ -29,13 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the toolkit
-        run: |
-          git init -q "$RUNNER_TEMP/toolkit"
-          git -C "$RUNNER_TEMP/toolkit" fetch -q --depth 1 https://github.com/sebastiendegodez/microcks-agentic-workflow "${{ inputs.toolkit-ref || github.sha }}"
-          git -C "$RUNNER_TEMP/toolkit" checkout -q FETCH_HEAD
-          mkdir -p .github/.toolkit/.github
-          cp -R "$RUNNER_TEMP/toolkit/.github/actions" .github/.toolkit/.github/
-          cp -R "$RUNNER_TEMP/toolkit/scripts" .github/.toolkit/
+        uses: actions/checkout@v4
+        with:
+          repository: SebastienDegodez/microcks-agentic-workflow
+          ref: ${{ inputs.toolkit-ref || github.sha }}
+          path: .github/.toolkit
       - name: Propose
         uses: ./.github/.toolkit/.github/actions/level-1
         with:
@@ -56,13 +54,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the toolkit
-        run: |
-          git init -q "$RUNNER_TEMP/toolkit"
-          git -C "$RUNNER_TEMP/toolkit" fetch -q --depth 1 https://github.com/sebastiendegodez/microcks-agentic-workflow "${{ inputs.toolkit-ref || github.sha }}"
-          git -C "$RUNNER_TEMP/toolkit" checkout -q FETCH_HEAD
-          mkdir -p .github/.toolkit/.github
-          cp -R "$RUNNER_TEMP/toolkit/.github/actions" .github/.toolkit/.github/
-          cp -R "$RUNNER_TEMP/toolkit/scripts" .github/.toolkit/
+        uses: actions/checkout@v4
+        with:
+          repository: SebastienDegodez/microcks-agentic-workflow
+          ref: ${{ inputs.toolkit-ref || github.sha }}
+          path: .github/.toolkit
       - name: Judge
         uses: ./.github/.toolkit/.github/actions/microcks-check
         with:
