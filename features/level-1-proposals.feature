@@ -1,0 +1,33 @@
+# language: fr
+Fonctionnalité: Le niveau 1 propose des exemples déterministes pour chaque API du dépôt
+  Pour qu'un dépôt de contrats s'enrichisse sans IA,
+  l'Action du niveau 1 lit chaque contrat de apis/ et propose des APIExamples,
+  avec un manifeste des composants repérés pour le niveau 2.
+
+  Scénario: une API sans exemple reçoit une proposition par opération
+    Étant donné un dépôt dont l'API "claims-and-contracts" n'a qu'un contrat
+    Quand le niveau 1 s'exécute
+    Alors une proposition d'APIExamples existe pour "claims-and-contracts"
+    Et la proposition couvre l'opération "GET /customers/{customerId}/open-items"
+    Et le manifeste liste l'opération "GET /customers/{customerId}/open-items" de "claims-and-contracts"
+
+  Scénario: le manifeste dit ce que le dépôt a déjà et ce qui manque
+    Étant donné un dépôt dont l'API "customer-accounts" a déjà des exemples écrits à la main
+    Et dont l'API "claims-and-contracts" n'a qu'un contrat
+    Quand le niveau 1 s'exécute
+    Alors le manifeste compte 5 exemples existants pour "customer-accounts"
+    Et le manifeste compte 0 exemple existant pour "claims-and-contracts"
+    Et le manifeste signale que "GET /customers/{customerId}/open-items" n'a aucune réponse d'erreur proposée
+
+  Scénario: même contrat et même graine donnent les mêmes fichiers
+    Étant donné un dépôt dont l'API "pastry" n'a qu'un contrat
+    Quand le niveau 1 s'exécute deux fois
+    Alors les deux propositions pour "pastry" sont identiques octet pour octet
+
+  Scénario: un contrat illisible est refusé sans rien proposer pour lui
+    Étant donné un dépôt dont l'API "broken" a un contrat qui n'est pas de l'OpenAPI
+    Et dont l'API "claims-and-contracts" n'a qu'un contrat
+    Quand le niveau 1 s'exécute
+    Alors le niveau 1 échoue en nommant l'API "broken"
+    Et aucune proposition n'existe pour "broken"
+    Et une proposition d'APIExamples existe pour "claims-and-contracts"

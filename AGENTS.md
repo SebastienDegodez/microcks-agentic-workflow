@@ -1,0 +1,31 @@
+# Agents guide
+
+What this repository is and how it is laid out is in [README.md](README.md). This page holds what an agent needs to
+change it safely.
+
+## Layout
+
+| Path | Holds | Rule |
+| --- | --- | --- |
+| `apis/<api>/openapi.yaml` | The contract | Never changed by the level 2 agent. |
+| `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; the agent writes only `ai.examples.yaml`. |
+| `.foundry/config.yaml` | Seed of level 1 | Same contract + same seed = same proposals. |
+| `scripts/` | Level 1 (`level1.sh`, `manifest.py`), the judge (`microcks-check.sh`, `judge-agent-output.sh`) | Bash + Python 3 with PyYAML, no other dependency; they run the same in CI and locally. |
+| `.github/actions/` | Composite actions wrapping the scripts | Host-agnostic: sources are fetched anonymously from github.com. |
+| `.github/workflows/shared/microcks-agent.md` | The one agent every repository inherits | Must name no host. The engine stays in the importing workflow. |
+| `examples/consumer/` | What a repository copies, per host | The two files differ only by the `engine` block (an acceptance scenario checks it). |
+| `features/` | Acceptance scenarios (Cucumber, French) | Written before the code. |
+
+## Working rules
+
+- Acceptance first: add or change a scenario in `features/`, see it fail, then change the code.
+- After editing an agentic workflow `.md`, run `gh aw compile` and commit the `.lock.yml`. Compile with a GitHub
+  token so that gh-aw pins its actions to full SHAs.
+- gh-aw pitfalls met so far:
+  - a shared file cannot set `engine`; the importing workflow always gives it;
+  - `services:` with published ports need the `docker-sudo-iptables` sandbox, so Microcks is started by a trusted
+    step instead, outside the agent's sandbox;
+  - the safe-outputs job runs even when the agent job fails, so the Microcks gate lives in
+    `safe-outputs.threat-detection.post-steps`: a failing detection job stops the pull requests.
+- Microcks pitfalls: a mock path writes spaces as `+`; a test run on a Microcks that just started can play no
+  request, so the judge runs it again while the repository holds examples.

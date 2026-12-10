@@ -1,0 +1,27 @@
+name: Microcks judgement
+description: >-
+  Imports every API under apis/ with its APIExamples and APIMetadata into the Microcks the job runs as a service, then
+  has Microcks test its own mock against the contract. Fails when an example contradicts its contract.
+inputs:
+  repository:
+    description: The contracts repository to judge.
+    default: .
+  output:
+    description: Where judgement.json and judgement.md are written.
+    default: .judgement
+  microcks-url:
+    description: The Microcks to use, started by the job as a service.
+    default: http://localhost:8080
+runs:
+  using: composite
+  steps:
+    - name: Wait for Microcks
+      shell: bash
+      run: for i in $(seq 1 120); do curl -sf "${{ inputs.microcks-url }}/api/health" > /dev/null && exit 0; sleep 1; done; exit 1
+    - name: Judge the examples
+      shell: bash
+      env:
+        MICROCKS_URL: ${{ inputs.microcks-url }}
+      run: |
+        python3 -c 'import yaml' 2>/dev/null || pip install --quiet pyyaml
+        bash "${{ github.action_path }}/../../../scripts/microcks-check.sh" "${{ inputs.repository }}" "${{ inputs.output }}"
