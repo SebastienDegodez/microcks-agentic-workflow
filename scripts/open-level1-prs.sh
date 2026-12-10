@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # The last step, once check-branches.sh has run the checks of each branch: pushes the branch and opens its pull
-# request, one per API, as a draft labelled `examples`, the result of every check in its description. A branch whose
-# lint failed is not proposed: its files are malformed. A branch Microcks rejects is proposed with the label
+# request on GitHub or Azure Repos, one per API, as a draft labelled `examples`, the result of every check in its
+# description. A branch whose lint failed is not proposed: its files are malformed. A branch Microcks rejects is proposed with the label
 # `needs-values`: level 1 invents no value for a required field it cannot resolve (no example, no dictionary entry), so
 # a person, a team dictionary or the level 2 agent completes it. A pull request already open is updated in place.
 #
 #   open-level1-prs.sh <repository> <level 1 output>
 #
-# Needs   GH_TOKEN (contents and pull requests: write), GITHUB_REPOSITORY, the gh command line.
+# Needs   FORGE: github (default) or azure-devops, and what scripts/forge/<forge>.sh needs; BASE_BRANCH, the branch the
+#         pull requests target (default: the branch checked out in <repository>); a git remote `origin` it can push to.
 set -euo pipefail
 
 repository=$(cd "$1" && pwd)
 output=$(cd "$2" && pwd)
-base=$(git -C "$repository" rev-parse --abbrev-ref HEAD)
-owner=${GITHUB_REPOSITORY%%/*}
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/lib/ci.sh"
+. "$here/forge/${FORGE:-github}.sh"
+base=${BASE_BRANCH:-$(git -C "$repository" rev-parse --abbrev-ref HEAD)}
+base=${base#refs/heads/}
 failed=0
 
 while read -r api branch; do
@@ -21,7 +25,7 @@ while read -r api branch; do
   lint=$(jq -r .lint "$output/$api/checks.json")
   microcks=$(jq -r .microcks "$output/$api/checks.json")
   if [ "$lint" != passed ]; then
-    echo "::error title=Lint refuses the level 1 proposal for ${api}::no pull request opened"
+    ci_error "Lint refuses the level 1 proposal for $api" "no pull request opened"
     continue
   fi
   verdict=passed
@@ -29,15 +33,15 @@ while read -r api branch; do
   if [ "$microcks" != passed ]; then
     verdict=rejected
     labels+=(needs-values)
-    echo "::warning title=Microcks rejects the level 1 proposal for ${api}::the pull request is labelled needs-values"
+    ci_warning "Microcks rejects the level 1 proposal for $api" "the pull request is labelled needs-values"
   fi
   git -C "$repository" push -q --force origin "$branch"
-  open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$branch" --jq 'length')
-  if [ "$open" != "0" ]; then
+  if forge_pr_is_open "$branch"; then
     echo "$api: pull request already open, branch updated"
     continue
   fi
-  body=$(cat <<BODY
+  body=$output/$api/pull-request.md
+  cat > "$body" <<BODY
 Level 1 proposes deterministic examples for \`$api\`, drawn by \`foundry generate\` (API Foundry) from the contract and the
 seed of \`.foundry/config.yaml\`.
 
@@ -60,20 +64,13 @@ $(grep -v '^Written: ' "$output/$api/report.txt")
 
 The level 2 agent may refine these examples later in \`ai.examples.yaml\`.
 BODY
-)
-  if ! number=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="[examples] $api: level 1 proposals" -f head="$branch" \
-      -f base="$base" -f body="$body" -F draft=true --jq .number 2> "$output/$api/create.err"); then
+  if ! number=$(forge_pr_create "$branch" "$base" "[examples] $api: level 1 proposals" "$body" "${labels[@]}" \
+      2> "$output/$api/create.err"); then
     cat "$output/$api/create.err" >&2
-    hint="see the log above"
-    grep -q 'not permitted to create' "$output/$api/create.err" \
-      && hint="enable Settings > Actions > General > Allow GitHub Actions to create and approve pull requests"
-    echo "::error title=No pull request for ${api}::branch $branch is pushed, but GitHub refused the pull request: $hint"
+    ci_error "No pull request for $api" "branch $branch is pushed, but the forge refused the pull request: $(forge_refusal_hint "$output/$api/create.err")"
     failed=1
     continue
   fi
-  label_args=()
-  for label in "${labels[@]}"; do label_args+=(-f "labels[]=$label"); done
-  gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" "${label_args[@]}" > /dev/null || true
   echo "$api: pull request #$number opened"
 done < "$output/branches.txt"
 exit "$failed"

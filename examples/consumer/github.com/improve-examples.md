@@ -1,5 +1,5 @@
 ---
-# Copy into .github/workflows/ of a contracts repository on github.com, then run `gh aw compile`.
+# Copy into .github/workflows/ of a contracts repository, then run `gh aw compile`.
 on:
   schedule: weekly on monday
   workflow_dispatch:

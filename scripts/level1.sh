@@ -14,6 +14,7 @@ mkdir -p "$2"
 output=$(cd "$2" && pwd)
 foundry=${FOUNDRY_BIN:-foundry}
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/lib/ci.sh"
 
 # foundry names the team space after its folder, which must be a slug: run in a work folder named after the team.
 work=$(mktemp -d)
@@ -39,10 +40,8 @@ done
 
 python3 "$here/manifest.py" "$repository" "$output"
 
-if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  cat "$output/summary.md" >> "$GITHUB_STEP_SUMMARY"
-fi
+ci_summary "$output/summary.md"
 if [ -s "$failures" ]; then
-  while IFS=$'\t' read -r api reason; do echo "::error title=Level 1 refused ${api}::${reason}"; done < "$failures"
+  while IFS=$'\t' read -r api reason; do ci_error "Level 1 refused $api" "$reason"; done < "$failures"
   exit 1
 fi

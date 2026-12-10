@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from './world.mjs';
 
-const REMOTE_IMPORT = /SebastienDegodez\/microcks-agentic-workflow\/\.github\/workflows\/shared\/microcks-agent\.md@\S+/;
+const REMOTE_IMPORT = /(?:SebastienDegodez|acme)\/microcks-agentic-workflow\/\.github\/workflows\/shared\/microcks-agent\.md@\S+/;
 
 /** The consumer workflow, its remote import pointed at the shared file of this checkout so that it compiles offline. */
 function consumer(world, host) {
@@ -87,7 +87,9 @@ Given('le workflow github.com et le workflow GHE.com fournis en exemple', functi
   this.ghe = readFileSync(join(ROOT, 'examples', 'consumer', 'ghe.com', 'improve-examples.md'), 'utf8');
 });
 
-Then('ils ne diffèrent que par le bloc {string}', function (block) {
-  const withoutBlock = (text) => text.replace(new RegExp(`^${block}:.*\\n(?:[ ]+.*\\n)*`, 'm'), '');
-  assert.equal(withoutBlock(this.github), withoutBlock(this.ghe));
+Then('ils ne diffèrent que par les blocs {string} et {string}', function (first, second) {
+  // A block is its key, its indented lines, and the comment lines just above it.
+  const without = (text, block) => text.replace(new RegExp(`^(?:#.*\\n)*${block}:.*\\n(?:[ ]+.*\\n)*`, 'm'), '');
+  const rest = (text) => without(without(text, first), second);
+  assert.equal(rest(this.github), rest(this.ghe));
 });

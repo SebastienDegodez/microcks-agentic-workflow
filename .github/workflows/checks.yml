@@ -1,0 +1,36 @@
+# The checks of a pull request: Lint → Microcks. Reusable: a contracts repository calls it from its own pull requests,
+# see examples/consumer/github.com/checks.yml.
+name: Checks
+
+on:
+  pull_request:
+    paths: ["apis/**", ".foundry/**", "scripts/**", "schemas/**", ".github/actions/**", ".github/workflows/checks.yml"]
+  workflow_call:
+    inputs:
+      toolkit-repository:
+        description: This toolkit's repository, on the caller's host (a mirror on GHE.com).
+        type: string
+        default: SebastienDegodez/microcks-agentic-workflow
+      toolkit-ref:
+        description: The tag or commit of the toolkit; give the one the `uses:` line pins.
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, then Microcks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the toolkit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.toolkit-repository || github.repository }}
+          ref: ${{ inputs.toolkit-ref || github.sha }}
+          path: .github/.toolkit
+      - uses: ./.github/.toolkit/.github/actions/checks
+        with:
+          output: ${{ runner.temp }}/checks
