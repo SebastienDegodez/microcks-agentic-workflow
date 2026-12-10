@@ -1,0 +1,10 @@
+# .github/workflows/checks.yml of a contracts repository: Lint → Microcks on each pull request.
+name: Checks
+on:
+  pull_request:
+    paths: ["apis/**", ".foundry/**"]
+jobs:
+  checks:
+    uses: SebastienDegodez/microcks-agentic-workflow/.github/workflows/checks.yml@main
+    with:
+      toolkit-ref: main

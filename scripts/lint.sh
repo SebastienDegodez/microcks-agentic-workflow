@@ -15,6 +15,7 @@ mkdir -p "$2"
 output=$(cd "$2" && pwd)
 only=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/lib/ci.sh"
 linter="$here/lint"
 [ -x "$linter/node_modules/.bin/spectral" ] || npm ci --prefix "$linter" --silent --no-audit --no-fund > /dev/null
 spectral="$linter/node_modules/.bin/spectral"
@@ -31,7 +32,7 @@ for dir in "$repository"/apis/*/; do
 done
 
 python3 "$here/lint.py" "$repository" "$spectral_dir" "$here/../schemas" "$output" "$only"
-if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$output/lint.md" >> "$GITHUB_STEP_SUMMARY"; fi
-jq -r '.apis[] | (.problems[] | "::error file=\(.file),title=Lint::\(.message)"),
-                  (.warnings[] | "::warning file=\(.file),title=Lint::\(.message)")' "$output/lint.json"
+ci_summary "$output/lint.md"
+jq -r '.apis[] | (.problems[] | ["error", .file, .message]), (.warnings[] | ["warning", .file, .message]) | @tsv' \
+    "$output/lint.json" | while IFS=$'\t' read -r level file message; do ci_annotate "$level" Lint "$message" "$file"; done
 jq -e 'all(.apis[]; .success)' "$output/lint.json" > /dev/null

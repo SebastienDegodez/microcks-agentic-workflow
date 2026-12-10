@@ -43,3 +43,16 @@ Then('le lint signale la règle Microcks {string} sur {string}', function (rule,
   const warnings = this.json(join(this.out, 'lint.json')).apis.flatMap((api) => api.warnings);
   assert.ok(warnings.some((warning) => warning.rule === rule && warning.file === file), JSON.stringify(warnings, null, 2));
 });
+
+When('les contrôles s\'exécutent', function () {
+  this.result = this.run('checks.sh', [this.repo, this.out], { MICROCKS_URL: '' });
+});
+
+Then('les contrôles sont en échec', function () {
+  assert.notEqual(this.result.status, 0, this.result.stdout + this.result.stderr);
+});
+
+Then('Microcks n\'a pas été lancé', function () {
+  assert.equal(this.exists(join(this.out, 'judgement')), false);
+  assert.match(this.result.stdout, /Microcks not run/);
+});

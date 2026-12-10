@@ -10,11 +10,15 @@ change it safely.
 | `apis/<api>/openapi.yaml` | The contract | Never changed by the level 2 agent. |
 | `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; level 1 writes only `foundry.examples.yaml`, the agent only `ai.examples.yaml`. |
 | `.foundry/config.yaml` | Seed of level 1 | Same contract + same seed = same proposals. |
-| `scripts/` | Level 1 (`level1.sh`, `manifest.py`, `level1-branches.sh`), the checks in order (`check-branches.sh`: `lint.sh` + `lint.py`, then `microcks-check.sh`), the pull requests (`open-level1-prs.sh`), the agent's gate (`judge-agent-output.sh`) | Bash + Python 3 with PyYAML and jsonschema; Spectral and the Microcks ruleset pinned in `scripts/lint/package.json`, installed by `lint.sh` on first use. They run the same in CI and locally. |
+| `scripts/` | Level 1 (`build-foundry.sh`, `level1.sh`, `manifest.py`, `level1-branches.sh`), the checks in order (`checks.sh` = `lint.sh` + `lint.py`, then `microcks-check.sh`; `check-branches.sh` per level 1 branch; `start-microcks.sh`), the pull requests (`open-level1-prs.sh` + `forge/<forge>.sh`), all of level 1 (`propose.sh`), the agent's gate (`judge-agent-output.sh`) | The only logic: every CI and the local skill call these, never their own copy. Bash + Python 3 with PyYAML and jsonschema; Spectral and the Microcks ruleset pinned in `scripts/lint/package.json`. They speak to the CI through `lib/ci.sh` (GitHub, Azure Pipelines or a terminal). |
 | `schemas/` | Microcks APIExamples and APIMetadata v1alpha1 schemas | Copied from Microcks; `lint.py` drops their `#…` `$id` values before validating. |
-| `.github/actions/` | Composite actions wrapping the scripts | Host-agnostic: sources are fetched anonymously from github.com. |
+| `prompts/improve-examples-rules.md` | The rules of the level 2 agent | Shared by the gh-aw agent and the local skill: platform-neutral, no CI path, no tool name. |
+| `.github/actions/`, `.github/workflows/checks.yml`, `level-1.yml` | GitHub wrappers: composite actions and reusable workflows (`workflow_call`) | Thin: set up the runner, call `scripts/`. A caller gives `toolkit-repository` (its mirror on GHE.com) and `toolkit-ref`. |
+| `azure-pipelines/` | Azure Pipelines job templates, extended by a contracts repository | Thin, like the GitHub wrappers; checkouts land in `$(Agent.BuildDirectory)/contracts` and `/toolkit`. Validate against the Azure Pipelines schema (`service-schema.json` of microsoft/azure-pipelines-vscode): it wants booleans quoted. |
 | `.github/workflows/shared/microcks-agent.md` | The one agent every repository inherits | Must name no host. The engine stays in the importing workflow. |
-| `examples/consumer/` | What a repository copies, per host | The two files differ only by the `engine` block (an acceptance scenario checks it). |
+| `.agents/skills/improve-api-examples/` | Level 2 on a laptop (Copilot CLI reads `.agents/skills`, Claude Code `.claude/skills`, a symlink) | Same rules file, same checks; commits nothing unless asked. |
+| `examples/consumer/` | What a contracts repository copies, per host | github.com and GHE.com differ only by the `engine` and `imports` blocks (an acceptance scenario checks it). |
+| `docs/brancher.md` | The setup guide for people | French; settings and secrets live there, not in the README. |
 | `features/` | Acceptance scenarios (Cucumber, French) | Written before the code. |
 
 ## Working rules

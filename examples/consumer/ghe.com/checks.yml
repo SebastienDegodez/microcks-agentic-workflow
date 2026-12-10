@@ -1,0 +1,12 @@
+# .github/workflows/checks.yml of a contracts repository: Lint → Microcks on each pull request.
+# On GHE.com, the toolkit is a mirror of SebastienDegodez/microcks-agentic-workflow in the enterprise (here acme/).
+name: Checks
+on:
+  pull_request:
+    paths: ["apis/**", ".foundry/**"]
+jobs:
+  checks:
+    uses: acme/microcks-agentic-workflow/.github/workflows/checks.yml@main
+    with:
+      toolkit-repository: acme/microcks-agentic-workflow
+      toolkit-ref: main

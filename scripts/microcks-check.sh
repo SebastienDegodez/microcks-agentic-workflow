@@ -18,6 +18,7 @@ output=$(cd "$2" && pwd)
 microcks=${MICROCKS_URL:?MICROCKS_URL is required}
 # Microcks tests its mock from inside its own container.
 inner=${MICROCKS_INNER_URL:-http://localhost:8080}
+. "$(cd "$(dirname "$0")" && pwd)/lib/ci.sh"
 
 upload() { # <file> <main: true|false>
   curl -sS --fail-with-body -F "file=@$1" "$microcks/api/artifact/upload?mainArtifact=$2"
@@ -124,7 +125,9 @@ printf '%s\n' "${results[@]}" | jq -s '{apis: .}' > "$output/judgement.json"
   echo "| --- | --- | --- |"
   jq -r '.apis[] | "| \(.name) | \(if .success then "passed" else "failed" end) | \([.failures[] | "\(.operation // "import") \(.example // ""): \(.message)"] | join("<br>")) |"' "$output/judgement.json"
 } > "$output/judgement.md"
-if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$output/judgement.md" >> "$GITHUB_STEP_SUMMARY"; fi
+ci_summary "$output/judgement.md"
 
-jq -r '.apis[] | select(.success | not) | .name as $api | .failures[] | "::error title=Microcks rejected \($api)::\(.operation // "import") \(.example // ""): \(.message)"' "$output/judgement.json"
+jq -r '.apis[] | select(.success | not) | .name as $api | .failures[]
+         | [$api, "\(.operation // "import") \(.example // ""): \(.message | gsub("\n"; "; "))"] | @tsv' "$output/judgement.json" |
+  while IFS=$'\t' read -r api message; do ci_error "Microcks rejected $api" "$message"; done
 jq -e 'all(.apis[]; .success)' "$output/judgement.json" > /dev/null
