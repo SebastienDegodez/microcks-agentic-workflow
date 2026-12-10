@@ -6,7 +6,7 @@ on:
     paths: ["apis/**", ".foundry/**"]
 jobs:
   checks:
-    uses: acme/microcks-agentic-workflow/.github/workflows/checks.yml@main
+    uses: acme/microcks-agentic-workflow/.github/workflows/checks.yml@598eff8d9b56dc423894fbcea8e4005f55c0be8d
     with:
       toolkit-repository: acme/microcks-agentic-workflow
-      toolkit-ref: main
+      toolkit-ref: 598eff8d9b56dc423894fbcea8e4005f55c0be8d

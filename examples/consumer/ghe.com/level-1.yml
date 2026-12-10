@@ -13,7 +13,7 @@ permissions:
   pull-requests: write
 jobs:
   level-1:
-    uses: acme/microcks-agentic-workflow/.github/workflows/level-1.yml@main
+    uses: acme/microcks-agentic-workflow/.github/workflows/level-1.yml@598eff8d9b56dc423894fbcea8e4005f55c0be8d
     with:
       toolkit-repository: acme/microcks-agentic-workflow
-      toolkit-ref: main
+      toolkit-ref: 598eff8d9b56dc423894fbcea8e4005f55c0be8d

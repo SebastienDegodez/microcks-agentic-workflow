@@ -15,10 +15,10 @@ engine:
 
 # The toolkit is mirrored in the enterprise (here acme/microcks-agentic-workflow), with the same shared agent.
 imports:
-  - uses: acme/microcks-agentic-workflow/.github/workflows/shared/microcks-agent.md@main
+  - uses: acme/microcks-agentic-workflow/.github/workflows/shared/microcks-agent.md@598eff8d9b56dc423894fbcea8e4005f55c0be8d
     with:
       toolkit-repository: https://acme.ghe.com/acme/microcks-agentic-workflow
-      toolkit-ref: main
+      toolkit-ref: 598eff8d9b56dc423894fbcea8e4005f55c0be8d
 ---
 
 # Improve the API examples

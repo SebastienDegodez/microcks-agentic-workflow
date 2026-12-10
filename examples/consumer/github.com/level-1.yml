@@ -12,6 +12,6 @@ permissions:
   pull-requests: write
 jobs:
   level-1:
-    uses: SebastienDegodez/microcks-agentic-workflow/.github/workflows/level-1.yml@main
+    uses: SebastienDegodez/microcks-agentic-workflow/.github/workflows/level-1.yml@598eff8d9b56dc423894fbcea8e4005f55c0be8d
     with:
-      toolkit-ref: main
+      toolkit-ref: 598eff8d9b56dc423894fbcea8e4005f55c0be8d

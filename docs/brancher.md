@@ -21,14 +21,17 @@ change le dépôt. À régler une fois :
 - Les labels `examples` et `needs-values` sont créés au premier usage.
 
 **3. Niveau 2.** Copier [improve-examples.md](../examples/consumer/github.com/improve-examples.md) dans
-`.github/workflows/`, lancer `gh aw compile` (extension [gh-aw](https://github.github.com/gh-aw/)) et committer les
-deux fichiers. À régler une fois :
+`.github/workflows/`, ainsi que [.github/aw/actions-lock.json](../.github/aw/actions-lock.json) (il épingle par SHA
+les actions de gh-aw), lancer `gh aw compile` (extension [gh-aw](https://github.github.com/gh-aw/)) et committer les
+fichiers. À régler une fois :
 
 - le secret `COPILOT_GITHUB_TOKEN` : un jeton d'un compte qui a Copilot ;
 - le même réglage *Allow GitHub Actions to create and approve pull requests*.
 
-**Épingler.** Dans chaque fichier, `@main` et `toolkit-ref: main` désignent la version de la boîte à outils. Mettre
-un tag ou un commit aux deux endroits, la même valeur.
+**Épingler.** Toutes les références sont épinglées à un commit complet (SHA de 40 caractères), ce qu'exige une
+politique « actions épinglées » : `uses: …@<sha>` et `toolkit-ref: <sha>` désignent la même version de la boîte à
+outils. Pour en changer, remplacer le SHA aux deux endroits. `bash scripts/check-pinned-actions.sh <dépôt>` liste ce
+qui ne l'est pas ; la CI de ce dépôt le refuse.
 
 ## GitHub Enterprise Cloud (GHE.com)
 
