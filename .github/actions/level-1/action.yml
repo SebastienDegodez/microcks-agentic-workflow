@@ -42,7 +42,9 @@ runs:
     - name: Build the foundry command line (Native AOT)
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
-      run: dotnet publish "$RUNNER_TEMP/api-foundry/src/Foundry.Cli" -c Release -o "$RUNNER_TEMP/foundry-cli" -nologo
+      # The SDK on the runner may be newer than the one API Foundry was checked with: its new analyzer warnings must not
+      # stop a build of a pinned tool.
+      run: dotnet publish "$RUNNER_TEMP/api-foundry/src/Foundry.Cli" -c Release -o "$RUNNER_TEMP/foundry-cli" -nologo -p:RunAnalyzers=false -p:TreatWarningsAsErrors=false
     - name: Propose examples
       id: run
       shell: bash
