@@ -1,0 +1,22 @@
+# language: fr
+Fonctionnalité: Le lint vérifie la forme des contrats et des fichiers d'exemples
+  Pour qu'aucun fichier mal formé n'arrive jusqu'à Microcks ni dans une pull request,
+  le lint vérifie chaque contrat avec Spectral et chaque fichier APIExamples ou APIMetadata
+  contre le schéma Microcks v1alpha1.
+
+  Scénario: une API bien formée passe le lint
+    Étant donné un dépôt dont l'API "customer-accounts" a déjà des exemples écrits à la main
+    Quand le lint s'exécute
+    Alors le lint de "customer-accounts" est réussi
+
+  Scénario: un fichier d'exemples hors du schéma Microcks est refusé en nommant le fichier
+    Étant donné un dépôt dont l'API "customer-accounts" a un fichier d'exemples dont un exemple n'a pas de réponse
+    Quand le lint s'exécute
+    Alors le lint de "customer-accounts" est en échec
+    Et le lint nomme le fichier "apis/customer-accounts/examples.yaml"
+
+  Scénario: un contrat qui n'est pas de l'OpenAPI valide est refusé
+    Étant donné un dépôt dont l'API "broken" a un contrat sans chemins
+    Quand le lint s'exécute
+    Alors le lint de "broken" est en échec
+    Et le lint nomme le fichier "apis/broken/openapi.yaml"

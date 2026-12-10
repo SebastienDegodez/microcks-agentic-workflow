@@ -10,7 +10,8 @@ change it safely.
 | `apis/<api>/openapi.yaml` | The contract | Never changed by the level 2 agent. |
 | `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; level 1 writes only `foundry.examples.yaml`, the agent only `ai.examples.yaml`. |
 | `.foundry/config.yaml` | Seed of level 1 | Same contract + same seed = same proposals. |
-| `scripts/` | Level 1 (`level1.sh`, `manifest.py`, `level1-branches.sh`, `open-level1-prs.sh`), the judge (`microcks-check.sh`, `judge-agent-output.sh`) | Bash + Python 3 with PyYAML, no other dependency; they run the same in CI and locally. |
+| `scripts/` | Level 1 (`level1.sh`, `manifest.py`, `level1-branches.sh`), the checks in order (`check-branches.sh`: `lint.sh` + `lint.py`, then `microcks-check.sh`), the pull requests (`open-level1-prs.sh`), the agent's gate (`judge-agent-output.sh`) | Bash + Python 3 with PyYAML and jsonschema; Spectral through `npx` (or `SPECTRAL_BIN`). They run the same in CI and locally. |
+| `schemas/` | Microcks APIExamples and APIMetadata v1alpha1 schemas | Copied from Microcks; `lint.py` drops their `#…` `$id` values before validating. |
 | `.github/actions/` | Composite actions wrapping the scripts | Host-agnostic: sources are fetched anonymously from github.com. |
 | `.github/workflows/shared/microcks-agent.md` | The one agent every repository inherits | Must name no host. The engine stays in the importing workflow. |
 | `examples/consumer/` | What a repository copies, per host | The two files differ only by the `engine` block (an acceptance scenario checks it). |
@@ -30,5 +31,9 @@ change it safely.
 - Microcks pitfalls: a mock path writes spaces as `+`; a test run on a Microcks that just started can play no
   request, so the judge runs it again while the repository holds examples; a re-import keeps examples of the previous
   import, so the judge deletes the service first and judges one API per branch.
+- Checks run before a pull request exists, in order: lint, then Microcks only if the lint passes. A level 1 branch
+  that fails the lint gets no pull request; one Microcks rejects gets `needs-values`. The agent's branches get no
+  pull request on either failure.
+- `oas3-valid-media-example` is off in `scripts/spectral.yaml`: the Pastry contract gives XML examples as strings.
 - Level 1 leaves a required string or boolean out when no example or dictionary resolves it (an API Foundry rule):
   Microcks then rejects the proposal, and its pull request is labelled `needs-values` instead of being dropped.

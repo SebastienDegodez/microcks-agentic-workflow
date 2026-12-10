@@ -1,5 +1,10 @@
-# Level 1 and the Microcks judge, on every change to the contracts. On the default branch (a push, by hand or every
-# week), level 1 also opens one draft pull request per API whose proposal would change the repository. Another repository on github.com reuses it with
+# The examples pipeline, one job and its steps in order.
+#
+# On a pull request:            Lint → Microcks judgement
+# On the default branch (a push, by hand or every Monday):
+#   Level 1 → one branch per API → Lint → Microcks judgement → one draft pull request per API
+#
+# Another repository on github.com reuses it with
 #   jobs:
 #     examples:
 #       uses: SebastienDegodez/microcks-agentic-workflow/.github/workflows/examples.yml@main
@@ -8,7 +13,7 @@ name: Examples
 
 on:
   pull_request:
-    paths: ["apis/**", ".foundry/**", "scripts/**", ".github/actions/**", ".github/workflows/examples.yml"]
+    paths: ["apis/**", ".foundry/**", "scripts/**", "schemas/**", ".github/actions/**", ".github/workflows/examples.yml"]
   push:
     branches: [main]
     paths: ["apis/**", ".foundry/**"]
@@ -18,7 +23,7 @@ on:
   workflow_call:
     inputs:
       toolkit-ref:
-        description: The commit or branch of this repository whose level 1 and judge run.
+        description: The commit or branch of this repository whose level 1 and checks run.
         type: string
         default: main
 
@@ -26,29 +31,9 @@ permissions:
   contents: read
 
 jobs:
-  level-1:
-    name: Level 1, deterministic proposals
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Fetch the toolkit
-        uses: actions/checkout@v4
-        with:
-          repository: SebastienDegodez/microcks-agentic-workflow
-          ref: ${{ inputs.toolkit-ref || github.sha }}
-          path: .github/.toolkit
-      - name: Propose
-        uses: ./.github/.toolkit/.github/actions/level-1
-        with:
-          output: ${{ runner.temp }}/level-1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: level-1
-          path: ${{ runner.temp }}/level-1
-
-  judge:
-    name: Microcks judgement
+  checks:
+    name: Checks
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     services:
       microcks:
@@ -62,14 +47,19 @@ jobs:
           repository: SebastienDegodez/microcks-agentic-workflow
           ref: ${{ inputs.toolkit-ref || github.sha }}
           path: .github/.toolkit
-      - name: Judge
-        uses: ./.github/.toolkit/.github/actions/microcks-check
-        with:
-          output: ${{ runner.temp }}/judgement
+      - name: Install the checks' Python packages
+        run: pip install --quiet pyyaml jsonschema
+      - name: Lint
+        run: bash .github/.toolkit/scripts/lint.sh . "$RUNNER_TEMP/lint"
+      - name: Wait for Microcks
+        run: for i in $(seq 1 120); do curl -sf http://localhost:8080/api/health > /dev/null && exit 0; sleep 1; done; exit 1
+      - name: Microcks judgement
+        env:
+          MICROCKS_URL: http://localhost:8080
+        run: bash .github/.toolkit/scripts/microcks-check.sh . "$RUNNER_TEMP/judgement"
 
   propose:
-    name: Level 1 pull requests
-    needs: level-1
+    name: Level 1 proposals
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
@@ -87,16 +77,26 @@ jobs:
           repository: SebastienDegodez/microcks-agentic-workflow
           ref: ${{ inputs.toolkit-ref || github.sha }}
           path: .github/.toolkit
-      - uses: actions/download-artifact@v4
+      - name: Install the checks' Python packages
+        run: pip install --quiet pyyaml jsonschema
+      - name: Level 1, deterministic proposals
+        uses: ./.github/.toolkit/.github/actions/level-1
         with:
-          name: level-1
-          path: ${{ runner.temp }}/level-1
+          output: ${{ runner.temp }}/level-1
       - name: One branch per API whose proposal changes the repository
         run: bash .github/.toolkit/scripts/level1-branches.sh . "$RUNNER_TEMP/level-1"
       - name: Wait for Microcks
         run: for i in $(seq 1 120); do curl -sf http://localhost:8080/api/health > /dev/null && exit 0; sleep 1; done; exit 1
-      - name: Judge each branch and open its pull request
+      - name: Checks of each branch (lint, then Microcks)
+        env:
+          MICROCKS_URL: http://localhost:8080
+        run: bash .github/.toolkit/scripts/check-branches.sh . "$RUNNER_TEMP/level-1"
+      - name: One draft pull request per API
         env:
           GH_TOKEN: ${{ github.token }}
-          MICROCKS_URL: http://localhost:8080
         run: bash .github/.toolkit/scripts/open-level1-prs.sh . "$RUNNER_TEMP/level-1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: level-1
+          path: ${{ runner.temp }}/level-1

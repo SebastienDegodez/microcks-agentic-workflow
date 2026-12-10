@@ -54,8 +54,8 @@ safe-outputs:
     max: 5
     allowed-files:
       - "apis/**"
-  # Microcks judges the agent's branches before any pull request exists: a failing judgement fails the detection job,
-  # and gh-aw opens no pull request. Microcks runs on the runner, outside the agent's sandbox.
+  # The lint, then Microcks, judge the agent's branches before any pull request exists: a failure fails the detection
+  # job, and gh-aw opens no pull request. Microcks runs on the runner, outside the agent's sandbox.
   threat-detection:
     post-steps:
       - name: Fetch the toolkit
@@ -65,11 +65,11 @@ safe-outputs:
           git -C "$RUNNER_TEMP/toolkit" checkout -q FETCH_HEAD
       - name: Start Microcks
         run: docker run -d --name microcks -p 8080:8080 quay.io/microcks/microcks-uber:latest-native
-      - name: Microcks judges the agent's examples
+      - name: Lint, then Microcks, judge the agent's examples
         env:
           MICROCKS_URL: http://localhost:8080
         run: |
-          python3 -c 'import yaml' 2>/dev/null || pip install --quiet pyyaml
+          pip install --quiet pyyaml jsonschema
           for i in $(seq 1 120); do curl -sf "$MICROCKS_URL/api/health" > /dev/null && break; sleep 1; done
           bash "$RUNNER_TEMP/toolkit/scripts/judge-agent-output.sh" "$GITHUB_WORKSPACE" /tmp/gh-aw /tmp/gh-aw/judgement
 ---
@@ -78,8 +78,8 @@ safe-outputs:
 
 You improve the Microcks APIExamples of this repository, one API at a time, so that its mocks tell a coherent and
 believable story. Level 1 already ran before you: it proposed deterministic examples and wrote a manifest of what each
-API holds and lacks. Microcks judges your files after you: an example that contradicts its contract fails the run and
-no pull request is opened.
+API holds and lacks. After you, a lint (Spectral, the Microcks schemas) then Microcks judge your files: a malformed file
+or an example that contradicts its contract fails the run and no pull request is opened.
 
 ## What you read
 

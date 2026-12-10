@@ -26,6 +26,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh extension install github/gh-aw
       - run: npm ci
+      - name: Install the checks' Python packages
+        run: pip install --quiet pyyaml jsonschema
       - name: Acceptance scenarios
         env:
           FOUNDRY_BIN: ${{ runner.temp }}/foundry-cli/foundry
