@@ -24,9 +24,9 @@ jobs:
     name: Lint, then Microcks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Fetch the toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: ${{ inputs.toolkit-repository || github.repository }}
           ref: ${{ inputs.toolkit-ref || github.sha }}
