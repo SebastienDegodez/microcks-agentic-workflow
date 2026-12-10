@@ -46,3 +46,16 @@ Fonctionnalité: Le niveau 1 propose des exemples déterministes pour chaque API
     Quand le niveau 1 s'exécute
     Et le niveau 1 prépare ses branches
     Alors aucune branche n'est préparée pour "claims-and-contracts"
+
+  Scénario: une opération qui répond en plusieurs types de média demande le sien par l'en-tête Accept
+    Étant donné un dépôt dont l'API "pastry" n'a qu'un contrat
+    Quand le niveau 1 s'exécute
+    Alors l'exemple "nominal" de "GET /pastry/{name}" demande "application/json" par l'en-tête Accept
+    Et l'exemple "nominal" de "GET /pastry" n'a pas d'en-tête Accept
+
+  @microcks
+  Scénario: Microcks accepte la proposition d'une opération qui répond en JSON et en XML
+    Étant donné un dépôt dont l'API "pastry" n'a qu'un contrat
+    Et le niveau 1 a ajouté sa proposition pour "pastry" au dépôt
+    Quand Microcks juge le dépôt
+    Alors le jugement de "pastry" est réussi

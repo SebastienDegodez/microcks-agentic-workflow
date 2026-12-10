@@ -1,6 +1,7 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 Given('un dépôt dont l\'API {string} n\'a qu\'un contrat', function (api) {
@@ -76,4 +77,28 @@ Then('le niveau 1 échoue en nommant l\'API {string}', function (api) {
   assert.notEqual(this.result.status, 0);
   assert.match(this.result.stdout + this.result.stderr, new RegExp(api));
   assert.ok(manifest(this).failures.some((failure) => failure.api === api));
+});
+
+function proposedExample(world, api, operation, name) {
+  // The scripts read YAML with PyYAML: the scenario reads it the same way.
+  const read = spawnSync('python3', ['-c', 'import json, sys, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1]))))',
+    join(world.out, api, 'examples.yaml')], { encoding: 'utf8' });
+  const proposal = JSON.parse(read.stdout);
+  const example = proposal.operations?.[operation]?.[name];
+  assert.ok(example, `no example ${name} for ${operation}`);
+  return example;
+}
+
+Then('l\'exemple {string} de {string} demande {string} par l\'en-tête Accept', function (name, operation, mediaType) {
+  assert.equal(proposedExample(this, 'pastry', operation, name).request.headers?.Accept, mediaType);
+});
+
+Then('l\'exemple {string} de {string} n\'a pas d\'en-tête Accept', function (name, operation) {
+  assert.equal(proposedExample(this, 'pastry', operation, name).request.headers?.Accept, undefined);
+});
+
+Given('le niveau 1 a ajouté sa proposition pour {string} au dépôt', function (api) {
+  const run = this.run('level1.sh', [this.repo, this.out]);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  copyFileSync(join(this.out, api, 'examples.yaml'), join(this.repo, 'apis', api, 'foundry.examples.yaml'));
 });

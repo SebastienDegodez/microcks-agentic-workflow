@@ -44,5 +44,8 @@ change it safely.
 - `scripts/lint/spectral.yaml` extends the Microcks ruleset first: it turns `spectral:oas` off, so `spectral:oas` comes
   after it. Errors fail the lint; warnings (missing Microcks conventions, such as inline examples) are only reported.
   `oas3-valid-media-example` is off: the Pastry contract gives XML examples as strings.
+- Microcks picks a mock among responses with the same dispatch criteria at random, then narrows by Accept: level 1
+  adds `Accept` to the examples of an operation with several media types (`scripts/accept-headers.py`), otherwise
+  Pastry's `nominal` gets the XML `Eclair Cafe Xml` about one run in two.
 - Level 1 leaves a required string or boolean out when no example or dictionary resolves it (an API Foundry rule):
   Microcks then rejects the proposal, and its pull request is labelled `needs-values` instead of being dropped.
