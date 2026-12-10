@@ -1,5 +1,5 @@
-"""Gathers the lint of a contracts repository: the Spectral report of each contract, and the validation of each
-APIExamples and APIMetadata file against the Microcks v1alpha1 schema.
+"""Gathers the lint of a contracts repository: the Spectral report of each contract (errors are problems, warnings
+are reported only), and the validation of each APIExamples and APIMetadata file against the Microcks v1alpha1 schema.
 
     python3 lint.py <repository> <spectral reports> <schemas> <output> [<api>]
 """
@@ -28,11 +28,12 @@ def validators(schemas):
             for kind, name in SCHEMAS.items()}
 
 
-def contract_problems(api, reports):
+def contract_findings(api, reports, severity):
+    """Spectral severities: 0 error, 1 warning."""
     report = json.loads((reports / f"{api}.json").read_text(encoding="utf-8") or "[]")
     return [{"file": f"apis/{api}/openapi.yaml", "rule": item.get("code"),
              "message": f"{item.get('code')}: {item.get('message')}" + (f" at {'.'.join(map(str, item['path']))}" if item.get("path") else "")}
-            for item in report if item.get("severity", 0) == 0]
+            for item in report if item.get("severity", 0) == severity]
 
 
 def file_problems(api_dir, checks):
@@ -62,13 +63,15 @@ def main(repository, reports, schemas, output, only=""):
     for api_dir in sorted(path for path in (repository / "apis").iterdir() if path.is_dir()):
         if only and api_dir.name != only or not (api_dir / "openapi.yaml").exists():
             continue
-        problems = contract_problems(api_dir.name, reports) + file_problems(api_dir, checks)
-        apis.append({"name": api_dir.name, "success": not problems, "problems": problems})
+        problems = contract_findings(api_dir.name, reports, 0) + file_problems(api_dir, checks)
+        warnings = contract_findings(api_dir.name, reports, 1)
+        apis.append({"name": api_dir.name, "success": not problems, "problems": problems, "warnings": warnings})
     (output / "lint.json").write_text(json.dumps({"apis": apis}, indent=2) + "\n", encoding="utf-8")
-    lines = ["## Lint", "", "| API | Result | Problems |", "| --- | --- | --- |"]
+    lines = ["## Lint", "", "| API | Result | Problems | Warnings |", "| --- | --- | --- | --- |"]
     for api in apis:
         found = "<br>".join(f"`{problem['file']}` {problem['message']}" for problem in api["problems"])
-        lines.append(f"| {api['name']} | {'passed' if api['success'] else 'failed'} | {found} |")
+        warned = "<br>".join(warning["message"] for warning in api["warnings"])
+        lines.append(f"| {api['name']} | {'passed' if api['success'] else 'failed'} | {found} | {warned} |")
     (output / "lint.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -38,3 +38,8 @@ Then('le lint nomme le fichier {string}', function (file) {
   const problems = this.json(join(this.out, 'lint.json')).apis.flatMap((api) => api.problems);
   assert.ok(problems.some((problem) => problem.file === file), JSON.stringify(problems, null, 2));
 });
+
+Then('le lint signale la règle Microcks {string} sur {string}', function (rule, file) {
+  const warnings = this.json(join(this.out, 'lint.json')).apis.flatMap((api) => api.warnings);
+  assert.ok(warnings.some((warning) => warning.rule === rule && warning.file === file), JSON.stringify(warnings, null, 2));
+});

@@ -34,8 +34,9 @@ Niveau 1 ou agent ──► branche par API ──► Lint ──► Microcks �
   manifeste et rend les exemples cohérents entre opérations, relie chaque erreur à la requête qui la provoque, remplace
   les valeurs génériques. Il écrit `apis/<api>/ai.examples.yaml` ; une PR brouillon par API n'est ouverte que si le
   lint et Microcks acceptent.
-- **Lint** ([script](scripts/lint.sh)) : Spectral sur chaque contrat, schéma Microcks sur chaque fichier d'exemples et
-  de métadonnées.
+- **Lint** ([script](scripts/lint.sh)) : Spectral avec le [ruleset Microcks](https://github.com/microcks/microcks-spectral-ruleset)
+  sur chaque contrat, schéma Microcks sur chaque fichier d'exemples et de métadonnées. Les erreurs bloquent, les
+  avertissements (conventions Microcks manquantes) sont signalés.
 - **Juge Microcks** ([script](scripts/microcks-check.sh)) : importe l'API dans un Microcks éphémère et teste le mock
   contre le contrat.
 - Sur chaque PR, le même enchaînement lint puis Microcks rejoue les contrôles.
