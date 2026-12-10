@@ -32,7 +32,7 @@ runs:
   steps:
     - name: Restore the foundry command line
       id: cache
-      uses: actions/cache@v4
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/foundry-cli
         key: foundry-cli-${{ runner.os }}-${{ inputs.foundry-ref }}
@@ -42,7 +42,7 @@ runs:
       run: bash "${{ github.action_path }}/../../../scripts/build-foundry.sh" fetch "${{ inputs.foundry-ref }}" "$RUNNER_TEMP/api-foundry"
     - name: Set up .NET
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: ${{ runner.temp }}/api-foundry/global.json
     - name: Build the foundry command line (Native AOT)

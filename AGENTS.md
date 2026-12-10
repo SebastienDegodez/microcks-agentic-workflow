@@ -24,8 +24,11 @@ change it safely.
 ## Working rules
 
 - Acceptance first: add or change a scenario in `features/`, see it fail, then change the code.
-- After editing an agentic workflow `.md`, run `gh aw compile` and commit the `.lock.yml`. Compile with a GitHub
-  token so that gh-aw pins its actions to full SHAs.
+- Every `uses:` names a full commit SHA, with the tag in a comment (`@<sha> # v7.0.1`): actions, reusable workflows,
+  gh-aw imports, the examples to copy. `scripts/check-pinned-actions.sh` fails CI otherwise. Find a SHA with
+  `git ls-remote --tags https://github.com/<owner>/<repo>` (an annotated tag: take its `^{}` line).
+- After editing an agentic workflow `.md`, run `gh aw compile` and commit the `.lock.yml`. gh-aw pins its own actions
+  from `.github/aw/actions-lock.json`; add an entry there when gh-aw moves to a new version.
 - gh-aw pitfalls met so far:
   - a shared file cannot set `engine`; the importing workflow always gives it;
   - `services:` with published ports need the `docker-sudo-iptables` sandbox, so Microcks is started by a trusted
