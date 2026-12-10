@@ -31,3 +31,18 @@ Fonctionnalité: Le niveau 1 propose des exemples déterministes pour chaque API
     Alors le niveau 1 échoue en nommant l'API "broken"
     Et aucune proposition n'existe pour "broken"
     Et une proposition d'APIExamples existe pour "claims-and-contracts"
+
+  Scénario: le niveau 1 prépare une branche par API dont la proposition change le dépôt
+    Étant donné un dépôt git dont l'API "claims-and-contracts" n'a qu'un contrat
+    Et dont l'API "customer-accounts" a déjà des exemples écrits à la main
+    Quand le niveau 1 s'exécute
+    Et le niveau 1 prépare ses branches
+    Alors la branche "level-1/claims-and-contracts" ajoute "apis/claims-and-contracts/foundry.examples.yaml"
+    Et le fichier proposé commence par "# Proposed by API Foundry (level 1), review needed."
+    Et la branche "level-1/claims-and-contracts" ne touche aucun autre fichier
+
+  Scénario: une proposition déjà fusionnée ne prépare plus de branche
+    Étant donné un dépôt git dont l'API "claims-and-contracts" a déjà fusionné la proposition du niveau 1
+    Quand le niveau 1 s'exécute
+    Et le niveau 1 prépare ses branches
+    Alors aucune branche n'est préparée pour "claims-and-contracts"

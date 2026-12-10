@@ -16,7 +16,10 @@ flowchart LR
 - **Niveau 1** ([action](.github/actions/level-1/action.yml)) : la commande `foundry generate`
   d'[API Foundry](https://github.com/sebastiendegodez/api-foundry), à un commit épinglé, propose des exemples
   reproductibles et écrit un manifeste : opérations, exemples existants, trous (`no-example`, `no-error-response`,
-  `placeholder-values`).
+  `placeholder-values`). Sur la branche principale (push, à la main ou chaque lundi), il ouvre une PR brouillon par
+  API dont la proposition change le dépôt, dans `apis/<api>/foundry.examples.yaml`. Le verdict de Microcks est dans la
+  description : le niveau 1 n'invente aucune valeur qu'il ne sait pas résoudre, donc une PR rejetée porte le label
+  `needs-values`, à compléter par une personne, un dictionnaire d'équipe ou l'agent.
 - **Niveau 2** ([agent commun](.github/workflows/shared/microcks-agent.md)) : un GitHub Agentic Workflow lit le
   manifeste et rend les exemples cohérents entre opérations, relie chaque erreur à la requête qui la provoque, remplace
   les valeurs génériques. Il écrit `apis/<api>/ai.examples.yaml` et ouvre une PR brouillon par API.
@@ -42,6 +45,9 @@ pour compiler une seconde fois. Le moteur est Copilot ; il lui faut le secret `C
 | `pastry` | [exemple API Pastry de Microcks](https://github.com/microcks/microcks/blob/master/samples/APIPastry-openapi.yaml) (MIT) | exemples dans le contrat |
 | `customer-accounts` | démo assurance | exemples écrits à la main |
 | `claims-and-contracts` | démo assurance | contrat seul |
+
+Pour que les workflows puissent ouvrir des PR, cocher « Allow GitHub Actions to create and approve pull requests »
+dans Settings → Actions → General.
 
 ## Lancer les tests
 

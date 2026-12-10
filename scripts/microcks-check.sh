@@ -3,7 +3,9 @@
 # and APIMetadata file beside its contract, then has Microcks test its own mock against the contract (OPEN_API_SCHEMA).
 # An example whose response contradicts the contract fails its API.
 #
-#   microcks-check.sh <repository> <output directory>
+#   microcks-check.sh <repository> <output directory> [<api>]
+#
+# With <api>, only that API is judged.
 #
 # Needs   MICROCKS_URL (an uber Microcks without authentication, as a CI service runs it), curl, jq, python3 with PyYAML.
 # Writes  <output>/judgement.json, <output>/judgement.md
@@ -55,9 +57,17 @@ run_test() { # <service name:version> <tested endpoint> → the finished test re
   printf '%s' "$result"
 }
 
+forget() { # <contract> → deletes what an earlier judgement imported for this API, so that no example of it mixes in
+  local key id
+  key=$(python3 -c 'import sys, yaml; i = (yaml.safe_load(open(sys.argv[1], encoding="utf-8")) or {}).get("info") or {}; print(f"{i.get(\"title\", \"\")}:{i.get(\"version\", \"\")}")' "$1" 2>/dev/null) || return 0
+  id=$(curl -sS "$microcks/api/services?page=0&size=1000" | jq -r --arg key "$key" '.[]? | select("\(.name):\(.version)" == $key) | .id')
+  [ -z "$id" ] || curl -sS -X DELETE "$microcks/api/services/$id" > /dev/null
+}
+
 judge() { # <api dir> → one JSON object
   local dir=$1 api service result
   api=$(basename "$dir")
+  forget "$dir/openapi.yaml"
   if ! service=$(upload "$dir/openapi.yaml" true 2>&1); then
     jq -n --arg api "$api" --arg reason "$service" '{name: $api, success: false, failures: [{operation: null, message: ("import refused: " + $reason)}]}'
     return
@@ -99,8 +109,10 @@ judge() { # <api dir> → one JSON object
 }
 
 results=()
+only=${3:-}
 for dir in "$repository"/apis/*/; do
   [ -e "$dir/openapi.yaml" ] || continue
+  [ -z "$only" ] || [ "$(basename "$dir")" = "$only" ] || continue
   results+=("$(judge "${dir%/}")")
 done
 printf '%s\n' "${results[@]}" | jq -s '{apis: .}' > "$output/judgement.json"
