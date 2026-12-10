@@ -1,4 +1,5 @@
-# Level 1 and the Microcks judge, on every change to the contracts. Another repository on github.com reuses it with
+# Level 1 and the Microcks judge, on every change to the contracts. On the default branch (a push, by hand or every
+# week), level 1 also opens one draft pull request per API whose proposal would change the repository. Another repository on github.com reuses it with
 #   jobs:
 #     examples:
 #       uses: SebastienDegodez/microcks-agentic-workflow/.github/workflows/examples.yml@main
@@ -12,6 +13,8 @@ on:
     branches: [main]
     paths: ["apis/**", ".foundry/**"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_call:
     inputs:
       toolkit-ref:
@@ -63,3 +66,37 @@ jobs:
         uses: ./.github/.toolkit/.github/actions/microcks-check
         with:
           output: ${{ runner.temp }}/judgement
+
+  propose:
+    name: Level 1 pull requests
+    needs: level-1
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    services:
+      microcks:
+        image: quay.io/microcks/microcks-uber:latest-native
+        ports: ["8080:8080"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the toolkit
+        uses: actions/checkout@v4
+        with:
+          repository: SebastienDegodez/microcks-agentic-workflow
+          ref: ${{ inputs.toolkit-ref || github.sha }}
+          path: .github/.toolkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: level-1
+          path: ${{ runner.temp }}/level-1
+      - name: One branch per API whose proposal changes the repository
+        run: bash .github/.toolkit/scripts/level1-branches.sh . "$RUNNER_TEMP/level-1"
+      - name: Wait for Microcks
+        run: for i in $(seq 1 120); do curl -sf http://localhost:8080/api/health > /dev/null && exit 0; sleep 1; done; exit 1
+      - name: Judge each branch and open its pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MICROCKS_URL: http://localhost:8080
+        run: bash .github/.toolkit/scripts/open-level1-prs.sh . "$RUNNER_TEMP/level-1"

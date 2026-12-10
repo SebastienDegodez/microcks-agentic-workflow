@@ -8,9 +8,9 @@ change it safely.
 | Path | Holds | Rule |
 | --- | --- | --- |
 | `apis/<api>/openapi.yaml` | The contract | Never changed by the level 2 agent. |
-| `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; the agent writes only `ai.examples.yaml`. |
+| `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; level 1 writes only `foundry.examples.yaml`, the agent only `ai.examples.yaml`. |
 | `.foundry/config.yaml` | Seed of level 1 | Same contract + same seed = same proposals. |
-| `scripts/` | Level 1 (`level1.sh`, `manifest.py`), the judge (`microcks-check.sh`, `judge-agent-output.sh`) | Bash + Python 3 with PyYAML, no other dependency; they run the same in CI and locally. |
+| `scripts/` | Level 1 (`level1.sh`, `manifest.py`, `level1-branches.sh`, `open-level1-prs.sh`), the judge (`microcks-check.sh`, `judge-agent-output.sh`) | Bash + Python 3 with PyYAML, no other dependency; they run the same in CI and locally. |
 | `.github/actions/` | Composite actions wrapping the scripts | Host-agnostic: sources are fetched anonymously from github.com. |
 | `.github/workflows/shared/microcks-agent.md` | The one agent every repository inherits | Must name no host. The engine stays in the importing workflow. |
 | `examples/consumer/` | What a repository copies, per host | The two files differ only by the `engine` block (an acceptance scenario checks it). |
@@ -28,4 +28,7 @@ change it safely.
   - the safe-outputs job runs even when the agent job fails, so the Microcks gate lives in
     `safe-outputs.threat-detection.post-steps`: a failing detection job stops the pull requests.
 - Microcks pitfalls: a mock path writes spaces as `+`; a test run on a Microcks that just started can play no
-  request, so the judge runs it again while the repository holds examples.
+  request, so the judge runs it again while the repository holds examples; a re-import keeps examples of the previous
+  import, so the judge deletes the service first and judges one API per branch.
+- Level 1 leaves a required string or boolean out when no example or dictionary resolves it (an API Foundry rule):
+  Microcks then rejects the proposal, and its pull request is labelled `needs-values` instead of being dropped.
