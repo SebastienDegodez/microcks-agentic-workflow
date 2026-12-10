@@ -1,0 +1,56 @@
+name: Level 1, deterministic example proposals
+description: >-
+  Builds the `foundry` command line of API Foundry at a pinned commit, proposes APIExamples for every API under apis/,
+  and writes the manifest of the components it found. Works on github.com and GHE.com: the sources of API Foundry are
+  fetched anonymously from github.com, nothing names the host of the calling repository.
+inputs:
+  repository:
+    description: The contracts repository to read (apis/<api>/openapi.yaml, .foundry/).
+    default: .
+  output:
+    description: Where the proposals, the reports and manifest.json are written.
+    default: .level-1
+  foundry-ref:
+    description: The commit of SebastienDegodez/api-foundry whose `foundry generate` runs.
+    default: 302381d80a77ba334691682f149022a80299effe
+outputs:
+  manifest:
+    description: The path of manifest.json.
+    value: ${{ steps.run.outputs.manifest }}
+runs:
+  using: composite
+  steps:
+    - name: Restore the foundry command line
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/foundry-cli
+        key: foundry-cli-${{ runner.os }}-${{ inputs.foundry-ref }}
+    - name: Fetch API Foundry at the pinned commit
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        git init -q "$RUNNER_TEMP/api-foundry"
+        cd "$RUNNER_TEMP/api-foundry"
+        git fetch -q --depth 1 https://github.com/sebastiendegodez/api-foundry "${{ inputs.foundry-ref }}"
+        git checkout -q FETCH_HEAD
+    - name: Set up .NET
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: ${{ runner.temp }}/api-foundry/global.json
+    - name: Build the foundry command line (Native AOT)
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      # The SDK on the runner may be newer than the one API Foundry was checked with: its new analyzer warnings must not
+      # stop a build of a pinned tool.
+      run: dotnet publish "$RUNNER_TEMP/api-foundry/src/Foundry.Cli" -c Release -o "$RUNNER_TEMP/foundry-cli" -nologo -p:RunAnalyzers=false -p:TreatWarningsAsErrors=false
+    - name: Propose examples
+      id: run
+      shell: bash
+      env:
+        FOUNDRY_BIN: ${{ runner.temp }}/foundry-cli/foundry
+      run: |
+        python3 -c 'import yaml' 2>/dev/null || pip install --quiet pyyaml
+        bash "${{ github.action_path }}/../../../scripts/level1.sh" "${{ inputs.repository }}" "${{ inputs.output }}"
+        echo "manifest=${{ inputs.output }}/manifest.json" >> "$GITHUB_OUTPUT"
