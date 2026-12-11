@@ -21,6 +21,11 @@ Improve in this order:
 3. **Business values instead of placeholders.** Replace values such as `customerId-1` with values that fit the
    domain the contract describes, inside its constraints (types, formats, enums, bounds, patterns). Reuse the values
    of the examples a person wrote when they describe the same resource.
+   Level 1 values deduced from the contract alone are provisional, never final: a numbered identifier
+   (`claimId-1`), a required boolean, the `code` of an error response (`NOT_FOUND`). API Foundry's level 1 report notes them "to
+   review" (generic value, deduced value) and names the required fields it left out "to complete". Choose each of
+   them from the story of the examples (a `litigation: true` claim is the one in dispute), and fill every field
+   left to complete; do not keep a provisional value only because it passes the checks.
 4. **Names that say the case.** Example names in kebab-case that say what is shown (`unknown-siren`,
    `claim-paid-in-full`), unique within the operation and different from the names already in the repository.
 
