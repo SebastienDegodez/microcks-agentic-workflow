@@ -45,6 +45,8 @@ while read -r api branch; do
 Level 1 proposes deterministic examples for \`$api\`, drawn by \`foundry generate\` (API Foundry) from the contract and the
 seed of \`.foundry/config.yaml\`.
 
+$(jq -r '"API Foundry `\(.foundry.commit)`, techniques: \(.foundry.techniques | join(", "))."' "$output/manifest.json")
+
 Checks run before this pull request, in order:
 
 1. **Lint: passed.** Spectral on the contract, the Microcks v1alpha1 schema on every examples and metadata file.

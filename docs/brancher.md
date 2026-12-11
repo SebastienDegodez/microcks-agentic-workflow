@@ -6,6 +6,24 @@ et même graine donnent les mêmes propositions.
 
 Chaque section ci-dessous est indépendante : on peut ne brancher que les contrôles des PR.
 
+## Dans quel ordre
+
+```
+① Niveau 1 (level-1.yml)          à la main, à chaque push sur apis/ ou .foundry/, ou chaque semaine
+   foundry generate → lint → Microcks → une PR « level 1 » par API
+        │
+② Contrôles (checks.yml)          automatiques sur chaque PR : lint → Microcks
+        │   on merge les PR du niveau 1
+        ▼
+③ Niveau 2 (improve-examples)     à la main, ou chaque semaine après le niveau 1
+   l'agent relance le niveau 1, écrit ai.examples.yaml → lint → Microcks → une PR
+        │
+② Contrôles à nouveau sur sa PR
+```
+
+Le résumé du niveau 1 et chacune de ses PR disent quel commit d'API Foundry a tourné et quelles techniques
+(par défaut toutes : nominal, erreurs déclarées, valeurs limites, partitions d'équivalence).
+
 ## GitHub (github.com)
 
 **1. Contrôles des PR.** Copier [checks.yml](../examples/consumer/github.com/checks.yml) dans `.github/workflows/`.

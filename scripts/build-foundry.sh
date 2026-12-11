@@ -17,6 +17,8 @@ case "$1" in
     # The SDK may be newer than the one API Foundry was checked with: its new analyzer warnings must not stop the build
     # of a pinned tool.
     dotnet publish "$2/src/Foundry.Cli" -c Release -o "$3" -nologo -p:RunAnalyzers=false -p:TreatWarningsAsErrors=false
+    # The commit the command line was built from, beside it: level 1 writes it in its summary and pull requests.
+    git -C "$2" rev-parse HEAD > "$3/foundry.commit"
     ;;
   *) echo "usage: build-foundry.sh fetch <commit> <sources> | build <sources> <output>" >&2; exit 2 ;;
 esac

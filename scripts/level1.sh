@@ -5,6 +5,7 @@
 #   level1.sh <repository> <output directory>
 #
 # Reads   <repository>/apis/<api>/openapi.yaml, <repository>/.foundry/ (seed, dictionaries)
+# Runs    every design technique of `foundry generate` (FOUNDRY_TECHNIQUES, space separated, to narrow them).
 # Writes  <output>/<api>/examples.yaml, <output>/<api>/report.txt, <output>/manifest.json, <output>/summary.md
 # Exits   1 when a contract could not be read or a proposal failed its checks; the other APIs are still proposed.
 set -euo pipefail
@@ -15,6 +16,14 @@ output=$(cd "$2" && pwd)
 foundry=${FOUNDRY_BIN:-foundry}
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/lib/ci.sh"
+# Every technique, not only the standard ones (nominal, declared-error): the limits and the partitions of each field too.
+read -r -a techniques <<< "${FOUNDRY_TECHNIQUES:-nominal declared-error boundary-values equivalence-partitions}"
+technique_options=()
+for technique in "${techniques[@]}"; do technique_options+=(--technique "$technique"); done
+# The commit of API Foundry that runs, written beside the binary by build-foundry.sh; unknown for another binary.
+foundry_path=$(command -v "$foundry" || true)
+foundry_commit=$(cat "$(dirname "${foundry_path:-.}")/foundry.commit" 2>/dev/null || echo unknown)
+printf '%s\n%s\n' "$foundry_commit" "${techniques[*]}" > "$output/foundry.txt"
 
 # foundry names the team space after its folder, which must be a slug: run in a work folder named after the team.
 work=$(mktemp -d)
@@ -30,7 +39,7 @@ for contract in "$repository"/apis/*/openapi.yaml; do
   api=$(basename "$(dirname "$contract")")
   rm -rf "${output:?}/$api" "$work/out"
   mkdir -p "$output/$api"
-  if "$foundry" generate --contract "$contract" --team-space "$team" --output-directory "$work/out" --lang en \
+  if "$foundry" generate --contract "$contract" --team-space "$team" --output-directory "$work/out" --lang en "${technique_options[@]}" \
       > "$output/$api/report.txt" 2>&1; then
     find "$work/out" -name '*.examples.yaml' -exec mv {} "$output/$api/examples.yaml" \;
     python3 "$here/accept-headers.py" "$contract" "$output/$api/examples.yaml"

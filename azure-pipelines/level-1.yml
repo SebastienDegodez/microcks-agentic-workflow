@@ -7,7 +7,7 @@ parameters:
   - name: foundryRef
     displayName: The commit of SebastienDegodez/api-foundry whose `foundry generate` runs
     type: string
-    default: 302381d80a77ba334691682f149022a80299effe
+    default: 402c4e38a16bcb94294684a5e75834224b67ddf0
   - name: microcksImage
     type: string
     default: quay.io/microcks/microcks-uber:latest-native

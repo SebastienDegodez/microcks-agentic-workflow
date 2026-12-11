@@ -124,8 +124,16 @@ def failures(output):
     return [{"api": api, "reason": reason} for api, _, reason in (line.partition("\t") for line in lines if line)]
 
 
+def foundry(output):
+    lines = (output / "foundry.txt").read_text(encoding="utf-8").splitlines() if (output / "foundry.txt").exists() else []
+    commit = lines[0] if lines else "unknown"
+    return {"commit": commit, "techniques": lines[1].split() if len(lines) > 1 else []}
+
+
 def summary(manifest):
-    lines = ["## Level 1: deterministic proposals", "", "| API | Operations | Existing examples | Proposed examples | Gaps |", "| --- | --- | --- | --- | --- |"]
+    tool = manifest["foundry"]
+    lines = ["## Level 1: deterministic proposals", "",
+             f"API Foundry `{tool['commit']}`, techniques: {', '.join(tool['techniques']) or 'standard'}.", "", "| API | Operations | Existing examples | Proposed examples | Gaps |", "| --- | --- | --- | --- | --- |"]
     for api in manifest["apis"]:
         proposed = sum(len(op["proposed"]) for op in api["operations"])
         gaps = sum(len(op["gaps"]) for op in api["operations"])
@@ -145,7 +153,7 @@ def main(repository, output):
             refused.append({"api": api_dir.name, "reason": "openapi.yaml is not an OpenAPI document"})
         if description is not None:
             apis.append(description)
-    manifest = {"apis": apis, "failures": refused}
+    manifest = {"foundry": foundry(output), "apis": apis, "failures": refused}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "summary.md").write_text(summary(manifest), encoding="utf-8")
 
