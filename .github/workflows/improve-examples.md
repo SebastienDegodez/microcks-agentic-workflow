@@ -12,9 +12,9 @@ permissions:
 engine: copilot
 
 imports:
-  - uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/shared/microcks-agent.md@fc42506c21e2309ce149a885780f4668d7c9edb9
+  - uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/shared/microcks-agent.md@bd6842f481b74394b62bab3c946f53b49d441617
     with:
-      toolkit-ref: fc42506c21e2309ce149a885780f4668d7c9edb9
+      toolkit-ref: bd6842f481b74394b62bab3c946f53b49d441617
 ---
 
 # Improve the API examples
