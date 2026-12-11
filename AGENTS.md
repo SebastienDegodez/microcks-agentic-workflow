@@ -8,7 +8,7 @@ the shared agent, the rules, the tests) lives in SebastienDegodez/microcks-agent
 | Path | Holds | Rule |
 | --- | --- | --- |
 | `apis/<api>/openapi.yaml` | The contract | Never changed by the level 2 agent. |
-| `apis/<api>/*.yaml` | APIExamples and APIMetadata | A person's file is never rewritten; level 1 writes only `foundry.examples.yaml`, the agent only `ai.examples.yaml`. |
+| `apis/<api>/<api>.examples.yaml` | The API's one examples file | Level 1 adds the examples it lacks without changing any; the agent improves it in place (and may write `<api>.metadata.yaml` for a dispatcher). Other files are never written. |
 | `.foundry/config.yaml` | Seed of level 1 | Same contract + same seed = same proposals. |
 | `.github/workflows/level-1.yml`, `checks.yml` | Callers of the toolkit's reusable workflows | Copies of the toolkit's `examples/consumer/github.com/`. |
 | `.github/workflows/improve-examples.md` | The level 2 agent, imported from the toolkit's `shared/microcks-agent.md` | Recompile with `gh aw compile improve-examples` and commit the `.lock.yml`; `.github/aw/imports/` is gh-aw's cache of the import, `.github/aw/actions-lock.json` pins gh-aw's actions. |
