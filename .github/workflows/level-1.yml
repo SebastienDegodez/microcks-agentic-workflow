@@ -12,9 +12,9 @@ permissions:
   pull-requests: write
 jobs:
   level-1:
-    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/level-1.yml@9ff6b895b96f22fce855d3c7c331abb0e3b9ce5e
+    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/level-1.yml@907e584289f547b06ed747152e997989bc3acb31
     with:
-      toolkit-ref: 9ff6b895b96f22fce855d3c7c331abb0e3b9ce5e
+      toolkit-ref: 907e584289f547b06ed747152e997989bc3acb31
     secrets:
       # Reads the toolkit while it is private; leave the secret unset once it is public.
       toolkit-token: ${{ secrets.TOOLKIT_TOKEN }}
