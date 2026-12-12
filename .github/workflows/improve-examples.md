@@ -2,7 +2,7 @@
 # Level 2: the agent every contracts repository inherits from the toolkit. Recompile after moving the pin:
 # gh aw compile improve-examples
 on:
-  # Started by the deterministic examples once they succeed (their weekly run included), or by hand.
+  # By hand for now; next: the ai-examples label on a pull request (toolkit #9).
   workflow_dispatch:
 
 permissions:

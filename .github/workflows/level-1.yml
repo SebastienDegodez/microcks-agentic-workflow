@@ -10,15 +10,11 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write   # starts the AI workflow once level 1 succeeds
 jobs:
   level-1:
     uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/level-1.yml@1ed36b44b52146c7d559618bf03f33002aa6e597
     with:
       toolkit-ref: 1ed36b44b52146c7d559618bf03f33002aa6e597
-      ai-workflow: improve-examples.lock.yml
     secrets:
       # Reads the toolkit while it is private; leave the secret unset once it is public.
       toolkit-token: ${{ secrets.TOOLKIT_TOKEN }}
-      # Only its presence is read: without it, the AI workflow is not started.
-      copilot-token: ${{ secrets.COPILOT_GITHUB_TOKEN }}

@@ -11,7 +11,7 @@ exemples, toujours par une pull request relue, et Microcks juge tout ce qui entr
 | --- | --- | --- |
 | [Deterministic examples](.github/workflows/level-1.yml) | push sur `apis/` ou `.foundry/`, à la main, chaque lundi | Propositions déterministes d'API Foundry, lint puis Microcks, une PR brouillon par API |
 | [Checks](.github/workflows/checks.yml) | chaque PR qui touche `apis/` ou `.foundry/` | Lint puis Microcks |
-| [AI examples](.github/workflows/improve-examples.md) | après « Deterministic examples » réussi si le secret `COPILOT_GITHUB_TOKEN` existe, ou à la main | L'agent du niveau 2 (gh-aw), hérité de la boîte à outils |
+| [AI examples](.github/workflows/improve-examples.md) | à la main | L'agent du niveau 2 (gh-aw), hérité de la boîte à outils |
 
 Les trois appellent la boîte à outils à un commit épinglé (SHA complet). Le pas-à-pas, les réglages et les secrets :
 [docs/brancher.md](https://github.com/SebastienDegodez/microcks-agentic-toolkit/blob/main/docs/brancher.md) de la
