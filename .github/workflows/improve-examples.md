@@ -2,7 +2,7 @@
 # Level 2: the agent every contracts repository inherits from the toolkit. Recompile after moving the pin:
 # gh aw compile improve-examples
 on:
-  schedule: weekly on monday
+  # Started by the deterministic examples once they succeed (their weekly run included), or by hand.
   workflow_dispatch:
 
 permissions:
@@ -12,11 +12,11 @@ permissions:
 engine: copilot
 
 imports:
-  - uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/shared/microcks-agent.md@104fd193cdcf92a3907cbd674cea30a7ded948a9
+  - uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/shared/microcks-agent.md@1ed36b44b52146c7d559618bf03f33002aa6e597
     with:
-      toolkit-ref: 104fd193cdcf92a3907cbd674cea30a7ded948a9
+      toolkit-ref: 1ed36b44b52146c7d559618bf03f33002aa6e597
 ---
 
-# Improve the API examples
+# AI examples
 
 Follow the instructions of the shared agent.
