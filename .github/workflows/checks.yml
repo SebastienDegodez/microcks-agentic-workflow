@@ -7,9 +7,9 @@ permissions:
   contents: read
 jobs:
   checks:
-    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/checks.yml@1ed36b44b52146c7d559618bf03f33002aa6e597
+    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/checks.yml@164699d871b8c55a06a99d009ff30c999dc81ac4
     with:
-      toolkit-ref: 1ed36b44b52146c7d559618bf03f33002aa6e597
+      toolkit-ref: 164699d871b8c55a06a99d009ff30c999dc81ac4
     secrets:
       # Reads the toolkit while it is private; leave the secret unset once it is public.
       toolkit-token: ${{ secrets.TOOLKIT_TOKEN }}
