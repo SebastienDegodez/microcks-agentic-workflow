@@ -1,5 +1,5 @@
 # Level 1 proposals, checked, one draft pull request per API, from the toolkit pinned by commit.
-name: Level 1
+name: Deterministic examples
 on:
   push:
     branches: [main]
@@ -12,9 +12,9 @@ permissions:
   pull-requests: write
 jobs:
   level-1:
-    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/level-1.yml@104fd193cdcf92a3907cbd674cea30a7ded948a9
+    uses: SebastienDegodez/microcks-agentic-toolkit/.github/workflows/deterministic-examples.yml@164699d871b8c55a06a99d009ff30c999dc81ac4
     with:
-      toolkit-ref: 104fd193cdcf92a3907cbd674cea30a7ded948a9
+      toolkit-ref: 164699d871b8c55a06a99d009ff30c999dc81ac4
     secrets:
       # Reads the toolkit while it is private; leave the secret unset once it is public.
       toolkit-token: ${{ secrets.TOOLKIT_TOKEN }}
